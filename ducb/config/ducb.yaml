@@ -1,0 +1,43 @@
+defaults:
+  - ppo_trainer
+  - _self_
+  - experiment: null
+
+hydra:
+  searchpath:
+    - pkg://verl.trainer.config
+
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+  filter_groups:
+    enable: false
+
+data:
+  train_batch_size: 32
+  seed: 42
+  dataloader_num_workers: 0
+  gen_batch_size: null
+  custom_dataloader:
+    _target_: recipe.ducb.core.loader.AdaptivePromptLoader
+    horizon: ${trainer.total_training_steps}
+    sampler: ducb
+    seed: ${data.seed}
+    eps: 1.0
+    beta: null
+    reward_min: 0.0
+    reward_max: 1.0
+
+trainer:
+  project_name: ducb_grpo
+  experiment_name: ducb_seed42
+  total_training_steps: 1000
+  critic_warmup: 0
+  v1:
+    trainer_mode: sync
+    sync:
+      parameter_sync_step: 1
+
+actor_rollout_ref:
+  rollout:
+    n: 4
